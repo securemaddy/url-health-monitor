@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+npm-debug.log
+coverage
+test
+security
+.env
+.env.*
+*.log
+__pycache__

@@ -1,0 +1,6 @@
+playwright-seccomp.json is reproduced without modification from Microsoft
+Playwright v1.66.1, utils/docker/seccomp_profile.json:
+https://github.com/microsoft/playwright/blob/v1.66.1/utils/docker/seccomp_profile.json
+
+Copyright Microsoft Corporation and Google Inc. The profile is licensed under
+Apache License 2.0; see PLAYWRIGHT_APACHE_LICENSE.txt.
