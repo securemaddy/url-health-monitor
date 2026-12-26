@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07131f">
+    <meta name="description" content="Run a one-time, real-browser performance analysis on a public website.">
+    <title>SitePulse — website performance, made visible</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SitePulse home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>sitepulse</span>
+      </a>
+      <span class="topbar-note"><span class="live-dot"></span> Synthetic performance lab</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A real browser. One useful report.</p>
+          <h1 id="page-title">See what your users<br><span>wait for.</span></h1>
+          <p class="hero-description">
+            Run a fresh Chromium visit against any public website. Get the page-load timings,
+            Core Web Vitals, and resource clues behind the experience.
+          </p>
+        </div>
+
+        <form id="analyze-form" class="analyze-form">
+          <label for="website-url">Website URL</label>
+          <div class="input-row">
+            <span class="input-icon" aria-hidden="true">↗</span>
+            <input id="website-url" name="url" type="text" inputmode="url"
+              placeholder="https://example.com" autocomplete="url" maxlength="2048"
+              aria-describedby="privacy-note" required>
+            <button id="analyze-button" type="submit">
+              <span>Analyze site</span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p id="privacy-note" class="privacy-note">
+            Public HTTP(S) sites only. Anonymous, one-time analysis; URLs and reports are not saved.
+          </p>
+        </form>
+
+        <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="report" class="report" aria-labelledby="report-title" hidden>
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> Browser performance report</p>
+            <h2 id="report-title">Analysis complete</h2>
+            <p id="report-site" class="report-site"></p>
+          </div>
+          <div id="http-status" class="http-status"></div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card metric-card-featured">
+            <div class="metric-label">Largest Contentful Paint <span class="metric-info" title="Time until the largest visible content element renders">i</span></div>
+            <div id="metric-lcp" class="metric-value">—</div>
+            <div id="metric-lcp-state" class="metric-state">Core Web Vital</div>
+            <div class="metric-rail"><span></span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">First Contentful Paint</div>
+            <div id="metric-fcp" class="metric-value">—</div>
+            <div id="metric-fcp-state" class="metric-state">First visible content</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">Time to First Byte</div>
+            <div id="metric-ttfb" class="metric-value">—</div>
+            <div id="metric-ttfb-state" class="metric-state">Server response</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">Load event</div>
+            <div id="metric-load" class="metric-value">—</div>
+            <div id="metric-load-state" class="metric-state">Document and dependent resources</div>
+          </article>
+        </div>
+
+        <div class="report-columns">
+          <section class="panel" aria-labelledby="phases-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Where the time goes</p>
+                <h3 id="phases-title">Load phases</h3>
+              </div>
+              <span class="panel-unit">milliseconds</span>
+            </div>
+            <dl id="phase-list" class="phase-list"></dl>
+          </section>
+
+          <section class="panel" aria-labelledby="layout-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">User experience signals</p>
+                <h3 id="layout-title">Core Web Vitals</h3>
+              </div>
+              <span class="panel-unit">single visit</span>
+            </div>
+            <div class="vital-row">
+              <div><strong>LCP</strong><span>Largest contentful paint</span></div>
+              <span id="vital-lcp" class="vital-value">—</span>
+              <span id="vital-lcp-state" class="vital-state">—</span>
+            </div>
+            <div class="vital-row">
+              <div><strong>CLS</strong><span>Cumulative layout shift</span></div>
+              <span id="vital-cls" class="vital-value">—</span>
+              <span id="vital-cls-state" class="vital-state">—</span>
+            </div>
+            <div class="vital-row">
+              <div><strong>INP</strong><span>Interaction to next paint</span></div>
+              <span class="vital-value">Not measured</span>
+              <span class="vital-state state-neutral">Needs interaction</span>
+            </div>
+            <p class="vitals-note">INP requires real user interaction. A one-time page load cannot measure it reliably.</p>
+          </section>
+
+          <section class="panel diagnostics-panel" aria-labelledby="diagnostics-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Useful next steps</p>
+                <h3 id="diagnostics-title">What to investigate</h3>
+              </div>
+            </div>
+            <ul id="recommendations" class="recommendation-list"></ul>
+          </section>
+
+          <section class="panel resources-panel" aria-labelledby="resources-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Network footprint</p>
+                <h3 id="resources-title">Slowest resources</h3>
+              </div>
+              <span id="resource-summary" class="panel-unit"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Host</th><th scope="col">Type</th><th scope="col">Duration</th><th scope="col">Transfer</th></tr></thead>
+                <tbody id="resource-rows"></tbody>
+              </table>
+            </div>
+            <p id="resource-note" class="panel-note"></p>
+          </section>
+        </div>
+
+        <footer class="report-footnote">
+          <span id="run-meta"></span>
+          <span>One synthetic run is a diagnostic snapshot, not real-user monitoring.</span>
+        </footer>
+      </section>
+
+      <section class="principles" aria-label="How SitePulse works">
+        <div class="principle">
+          <span class="principle-number">01</span>
+          <div><h3>Real browser, not a ping</h3><p>Chromium loads the page and measures what happens from navigation to render.</p></div>
+        </div>
+        <div class="principle">
+          <span class="principle-number">02</span>
+          <div><h3>Built for public websites</h3><p>Private networks, unsafe redirects, and non-standard ports are blocked.</p></div>
+        </div>
+        <div class="principle">
+          <span class="principle-number">03</span>
+          <div><h3>Private by default</h3><p>No account, tracking cookie, saved URL, or retained report.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-small" href="/"><span class="brand-mark" aria-hidden="true"><span></span></span><span>sitepulse</span></a>
+      <span>One page. One run. Clearer performance signals.</span>
+    </footer>
+  </body>
+</html>
